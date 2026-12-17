@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>포탑형 위상배열 레이더</title>
+<meta name="description" content="360° 선회 포탑에 60개 소자 위상배열 안테나를 얹은 가상 레이더 콘셉트. three.js 3D 모델과 아이소메트릭 도면으로 구성, 분해도, 안테나 기울기를 설명합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&family=Noto+Sans+KR:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sea:#0a2540;--deep:#071a2e;--sky:#8fd3ff;--pink:#ff5c8a;--white:#fff;--soft:#b9cfe3;
+--f:'Hanken Grotesk','Noto Sans KR',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sea);color:var(--white);font:16px/1.6 var(--f);overflow-x:clip;word-break:keep-all}
+h1,h2{font-weight:300;line-height:1.08;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(30px,4.4vw,46px)}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;min-height:min(92vh,860px);display:grid;grid-template-rows:1fr auto;border-bottom:1px solid #16395c}
+.hero>.wrap{width:100%}
+#stage{position:absolute;inset:0;opacity:0;transition:opacity .8s}
+#stage.ready{opacity:1}
+.hero::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(10,37,64,.92) 0%,rgba(10,37,64,.6) 34%,rgba(10,37,64,0) 58%)}
+@media(max-aspect-ratio:23/20){.hero::before{background:linear-gradient(180deg,rgba(10,37,64,.95) 0%,rgba(10,37,64,.7) 30%,rgba(10,37,64,0) 50%)}}
+#stage canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+.hero .copy{position:relative;z-index:2;padding-top:clamp(28px,7vh,72px);pointer-events:none}
+.hero h1{font-size:clamp(38px,6vw,72px);max-width:8em}
+.hero .lede{font-size:clamp(17px,1.6vw,20px);color:var(--soft);max-width:28em;margin-top:18px}
+.hero .note{font-size:13px;color:var(--sky);margin-top:14px}
+.ctl{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding-bottom:24px}
+.ctl label{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--soft)}
+.ctl label b{color:var(--white);font-weight:600;font-variant-numeric:tabular-nums;min-width:3ch}
+input[type=range]{accent-color:var(--pink);width:160px;height:44px}
+.seg{display:flex;border:1px solid #2b5277;border-radius:999px;overflow:hidden}
+.seg button,.pill{min-height:44px;padding:0 16px;background:transparent;color:var(--soft);border:0;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--sky);color:var(--sea)}
+.pill{border:1px solid #2b5277;border-radius:999px}
+.hint{margin-left:auto;font-size:13px;color:#7f9bb6}
+@media(max-width:640px){.hint{display:none}.hero{min-height:88vh}}
+</style>
+<header class="hero">
+  <div id="stage" aria-label="포탑형 레이더 3D 모델. 드래그해서 돌려 볼 수 있습니다."></div>
+  <div class="wrap copy">
+    <h1>포탑형 위상배열 레이더</h1>
+    <p class="lede">360° 도는 포탑 위에 60개 소자 안테나를 얹은 콘셉트 모델입니다. 위에서 모델을 돌려 보고, 아래 도면에서 부품을 하나씩 살펴보세요.</p>
+    <p class="note">가상 콘셉트 모델이며 실제 장비가 아닙니다.</p>
+  </div>
+  <div class="wrap ctl">
+    <label>안테나 기울기 <input id="heroTilt" type="range" min="5" max="45" value="20"> <b id="heroTiltV">20°</b></label>
+    <div class="seg" role="group" aria-label="시점">
+      <button id="viewPersp" type="button" aria-pressed="true">원근</button>
+      <button id="viewIso" type="button" aria-pressed="false">아이소메트릭</button>
+    </div>
+    <button id="spin" class="pill" type="button" aria-pressed="true">선회 멈춤</button>
+    <span class="hint">드래그해서 돌려 보기</span>
+  </div>
+</header>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in oklab,var(--sea),transparent 8%);backdrop-filter:blur(8px);border-bottom:1px solid #16395c}
+.nav .wrap{display:flex;gap:6px;overflow-x:auto}
+.nav a{flex:none;color:var(--soft);text-decoration:none;font-size:14px;padding:14px 10px;min-height:44px}
+.nav a:hover{color:var(--white)}
+section{padding:clamp(56px,9vw,104px) 0;border-bottom:1px solid #16395c;scroll-margin-top:48px}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 48px;align-items:end;margin-bottom:32px}
+.head p{color:var(--soft);font-size:17px;max-width:34em}
+.plate{background:var(--white);border-radius:6px;padding:clamp(12px,2.4vw,28px);color:var(--sea)}
+.plate svg{max-height:620px}
+@media(max-width:760px){.head{grid-template-columns:minmax(0,1fr)}}
+</style>
+<nav class="nav" aria-label="섹션"><div class="wrap">
+  <a href="#parts">구성</a><a href="#explode-view">분해도</a><a href="#tilt-view">안테나 기울기</a><a href="#size">크기</a>
+</div></nav>
+
+<style>
+.parts{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;align-items:start}
+#partList{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#partList button{width:100%;text-align:left;display:grid;gap:2px;padding:12px 16px;min-height:44px;background:var(--deep);border:1px solid #1d4266;border-left:3px solid transparent;border-radius:4px;color:var(--white);cursor:pointer}
+#partList button span{color:var(--soft);font-size:14px}
+#partList button[aria-pressed=true]{border-left-color:var(--pink);background:#0e2f50}
+#partList button[aria-pressed=true] b{color:var(--pink)}
+#partNote{margin-top:16px;color:var(--soft);font-size:16px}
+@media(max-width:860px){.parts{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="parts"><div class="wrap">
+  <div class="head">
+    <h2>다섯 부품이 위로 쌓인 구조</h2>
+    <p>받침대 위에서 링 베어링이 포탑을 돌리고, 포탑 위에 안테나와 센서가 올라갑니다. 목록이나 도면에서 부품을 누르면 해당 부분이 표시됩니다.</p>
+  </div>
+  <div class="parts">
+    <div class="plate" id="drawParts"></div>
+    <div>
+      <ul id="partList"></ul>
+      <p id="partNote"></p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.slider{display:flex;align-items:center;gap:14px;margin-top:18px;color:var(--soft);font-size:15px;flex-wrap:wrap}
+.slider b{color:var(--white);font-variant-numeric:tabular-nums;min-width:4ch}
+.slider input{width:min(320px,100%)}
+</style>
+<section id="explode-view"><div class="wrap">
+  <div class="head">
+    <h2>층을 띄워 보면 연결이 보입니다</h2>
+    <p>각 층을 수직으로 들어 올린 분해도입니다. 안테나는 마스트에, 하우징은 링에, 링은 받침대에 얹힙니다. 슬라이더로 간격을 바꿀 수 있습니다.</p>
+  </div>
+  <div class="plate" id="drawExplode"></div>
+  <label class="slider">분해 간격 <input id="explode" type="range" min="0" max="100" value="100"> <b id="explodeV">100%</b></label>
+</div></section>
+
+<style>
+.tilt{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
+.stat{border-top:1px solid #2b5277;padding:14px 0}
+.stat small{display:block;color:var(--soft);font-size:14px}
+.stat strong{font-size:clamp(32px,4vw,44px);font-weight:300;font-variant-numeric:tabular-nums}
+.stat strong.acc{color:var(--pink)}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+@media(max-width:860px){.tilt{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="tilt-view"><div class="wrap">
+  <div class="head">
+    <h2>안테나는 5°에서 45°까지 기웁니다</h2>
+    <p>안테나 판은 아래쪽 모서리를 축으로 뒤로 젖혀집니다. 많이 젖힐수록 판이 하늘 쪽을 향하고 전체 높이는 낮아집니다.</p>
+  </div>
+  <div class="tilt">
+    <div class="plate" id="drawTilt"></div>
+    <div>
+      <div class="stat"><small>기울기</small><strong class="acc" id="tiltV">20°</strong></div>
+      <div class="stat"><small>바닥에서 안테나 꼭대기까지</small><strong id="tiltH">1.35 m</strong></div>
+      <label class="slider">기울기 <input id="tilt" type="range" min="5" max="45" value="20"></label>
+      <div class="presets">
+        <button class="pill" type="button" data-tilt="5">5°</button>
+        <button class="pill" type="button" data-tilt="20">20°</button>
+        <button class="pill" type="button" data-tilt="45">45°</button>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.bars{display:grid;gap:14px;margin-top:8px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5em;gap:14px;align-items:center}
+.bar span{color:var(--soft);font-size:15px}
+.bar i{display:block;height:14px;background:var(--sky);border-radius:2px}
+.bar.big i{background:var(--pink)}
+.bar b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 4.5em}.bar span{grid-column:1/-1}}
+</style>
+<section id="size"><div class="wrap">
+  <div class="head">
+    <h2>가장 긴 쪽은 받침대 1.70 m</h2>
+    <p>모델의 주요 치수입니다. 도면과 3D 모델이 같은 값을 씁니다.</p>
+  </div>
+  <div class="bars" id="bars"></div>
+</div></section>
+
+<style>
+footer{padding:36px 0 48px;color:#7f9bb6;font-size:14px}
+footer a{color:var(--sky)}
+</style>
+<footer><div class="wrap">
+  <p>가상 콘셉트 모델입니다. 3D는 <a href="https://threejs.org">three.js</a>로, 도면은 월드 좌표에서 계산한 아이소메트릭 투영으로 그렸습니다.</p>
+</div></footer>
+
+<script>
+{
+  const rows = [
+    ['받침대 길이', 1.70, true], ['받침대 폭', 1.20], ['안테나 폭', 1.10], ['선회 링 지름', 0.88],
+    ['포탑 하우징 길이', 0.86], ['안테나 높이', 0.76], ['포탑 하우징 높이', 0.34],
+  ];
+  document.getElementById('bars').innerHTML = rows.map(([n, v, big]) =>
+    `<div class="bar${big ? ' big' : ''}"><span>${n}</span><i style="width:${(v / 1.7) * 100}%"></i><b>${v.toFixed(2)} m</b></div>`).join('');
+}
+</script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="js/page.js"></script>
+<script type="module" src="js/hero.js"></script>
+</body>
+</html>
