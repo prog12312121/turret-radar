@@ -67,7 +67,7 @@ section{padding:clamp(56px,9vw,104px) 0;border-bottom:1px solid #16395c;scroll-m
 @media(max-width:760px){.head{grid-template-columns:minmax(0,1fr)}}
 </style>
 <nav class="nav" aria-label="섹션"><div class="wrap">
-  <a href="#viewer">3D 보기</a><a href="#parts">구성</a><a href="#explode-view">분해도</a><a href="#tilt-view">안테나 기울기</a><a href="#size">크기</a>
+  <a href="#viewer">3D 보기</a><a href="#parts">구성</a><a href="#eo-view">보조 추적</a><a href="#explode-view">분해도</a><a href="#tilt-view">안테나 기울기</a><a href="#size">크기</a>
 </div></nav>
 
 <style>
@@ -137,6 +137,49 @@ linear-gradient(#c4f4ff,#c4f4ff) right bottom/10px 2px no-repeat,linear-gradient
       <p id="partNote"></p>
     </div>
   </div>
+</div></section>
+
+<style>
+.eo{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}
+.feed{background:#06131f;border:1px solid #1d4266;border-radius:6px;overflow:hidden}
+.feed svg{display:block;width:100%;height:auto}
+.ai{background:var(--deep);border:1px solid #1d4266;border-radius:6px;padding:14px 16px;margin-top:12px}
+.ai h3{margin:0 0 8px;font-size:15px;font-weight:600}
+.ai .status{font-size:15px;margin:0 0 10px}
+.ai .status b{color:var(--pink)}
+.ai .status.ok b{color:var(--sky)}
+.prob{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;color:var(--soft);margin:5px 0}
+.prob i{display:block;height:8px;border-radius:2px;background:#24476a}
+.prob i u{display:block;height:100%;border-radius:2px;background:var(--sky);transition:width .3s}
+.prob.top i u{background:var(--pink)}
+.prob b{color:var(--white);font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.ai small{display:block;color:#7f9bb6;font-size:13px;margin-top:8px}
+.steps{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;counter-reset:s}
+.steps li{border-top:3px solid #24476a;padding-top:10px;font-size:14px;color:var(--soft);counter-increment:s}
+.steps li::before{content:counter(s);display:block;font-size:13px;color:#7f9bb6;margin-bottom:2px}
+.steps li.on{border-top-color:var(--pink);color:var(--white)}
+@media(max-width:900px){.eo{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="eo-view"><div class="wrap">
+  <div class="head">
+    <h2>레이더가 놓친 표적을 눈으로 찾습니다</h2>
+    <p>EO/IR 센서는 렌즈를 좌우로 돌리며 주변을 계속 촬영합니다. AI가 영상 속 물체를 판별하고, 레이더 탐지 목록에 없는 비행체가 보이면 스텔스 표적으로 경보를 띄웁니다.</p>
+  </div>
+  <div class="eo">
+    <div class="plate" id="drawEO"></div>
+    <div>
+      <div class="feed" id="feed"></div>
+      <div class="ai" aria-live="polite">
+        <h3>AI 판별</h3>
+        <p class="status" id="eoStatus"></p>
+        <div id="eoProbs"></div>
+        <small>판별 확률은 동작을 보여주기 위한 예시 값입니다.</small>
+      </div>
+    </div>
+  </div>
+  <ol class="steps" id="eoSteps"><li>렌즈 선회하며 촬영</li><li>AI가 영상 속 물체 판별</li><li>레이더 탐지 목록과 대조</li><li>레이더에 없는 표적이면 경보</li></ol>
+  <label class="slider">렌즈 방향 <input id="eoYaw" type="range" min="-5" max="85" value="40"> <b id="eoYawV">자동</b></label>
 </div></section>
 
 <style>

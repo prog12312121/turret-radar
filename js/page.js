@@ -1,8 +1,9 @@
 // 도면 섹션: 구성(부품 선택), 분해도, 안테나 기울기
 import { drawRadar, PARTS, ISO_CSS } from './radar-drawing.js';
+import { drawEO, EO_CSS, TARGETS as EO_T, FOV, bearingOf } from './eo-drawing.js';
 
 const style = document.createElement('style');
-style.textContent = ISO_CSS;
+style.textContent = ISO_CSS + EO_CSS;
 document.head.appendChild(style);
 
 const $ = (id) => document.getElementById(id);
@@ -13,7 +14,7 @@ const narrow = () => innerWidth < 640;
 let selected = 'antenna';
 const notes = {
   antenna: '가로 10개, 세로 6개, 모두 60개의 방사 소자를 판 하나에 배열했습니다. 판은 아래쪽 모서리를 축으로 5°에서 45°까지 뒤로 기웁니다.',
-  eo: '하우징 앞쪽 위에 얹은 작은 광학 센서입니다. 포탑과 함께 돌며 레이더가 잡은 표적을 영상으로 보조 추적합니다.',
+  eo: '하우징 앞쪽 위에 얹은 광학·적외선 카메라입니다. 렌즈를 돌리며 주변을 촬영하고, AI가 영상을 판별해 레이더에 잘 잡히지 않는 표적을 찾아냅니다. 아래 \'보조 추적\' 섹션에서 동작을 볼 수 있습니다.',
   housing: '안테나 구동부와 처리 장치를 담는 상자입니다. 정면에 점검 해치와 루버, 오른쪽 면에 냉각팬이 있습니다.',
   ring: '하우징 아래의 둥근 베어링입니다. 위쪽 부품 전체를 방위각 방향으로 360° 돌립니다.',
   pedestal: '전체를 받치는 판입니다. 안에 전원과 냉각 장치를 넣고, 네 모서리 볼트로 바닥에 고정합니다.',
@@ -75,3 +76,75 @@ if (!reduce) {
   }, { threshold: 0.5 });
   io.observe($('drawExplode'));
 }
+
+// 4. 보조 추적: 렌즈가 선회하며 촬영 → AI 판별 → 레이더 목록과 대조
+const feedEl = $('feed'), yawIn = $('eoYaw');
+let eoYaw = 40, manual = false, eoT = 0, eoVisible = false;
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+// 렌즈 화면: 시야 안의 물체를 화면 좌우 위치로 옮겨 그린다
+function feedSVG(yaw, seen) {
+  const W = 320, Hh = 180, rel = (t) => ((bearingOf(t) - yaw + 540) % 360) - 180, X = (t) => W / 2 + (rel(t) / FOV) * (W / 2);
+  let objs = '';
+  if (seen.boat) {
+    const x = X(EO_T.boat);
+    objs += `<path d="M${x - 22} 121h38l6-6h-50z" fill="#d9dee2"/><rect x="${x - 10}" y="110" width="12" height="6" fill="#e9edf0"/>
+      <rect x="${x - 30}" y="102" width="62" height="26" fill="none" stroke="#8fd3ff" stroke-width="1.5"/>
+      <text x="${x - 30}" y="140" fill="#8fd3ff" font-size="10">선박 0.97 · 레이더 일치</text>`;
+  }
+  if (seen.plane) {
+    const x = X(EO_T.plane);
+    objs += `<path d="M${x - 26} 58 L${x} 46 L${x + 26} 58 L${x + 20} 60 L${x + 13} 56 L${x + 6} 60 L${x} 57 L${x - 6} 60 L${x - 13} 56 L${x - 20} 60Z" fill="#1d2630"/>
+      <rect x="${x - 34}" y="38" width="68" height="30" fill="none" stroke="#ff5c8a" stroke-width="1.5"/>
+      <text x="${x - 34}" y="33" fill="#ff5c8a" font-size="10">스텔스기 추정 0.91</text>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="EO/IR 렌즈 화면">
+    <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fa6c4"/><stop offset="1" stop-color="#d6e2e6"/></linearGradient>
+    <linearGradient id="se" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f7b8c"/><stop offset="1" stop-color="#1a4a5c"/></linearGradient></defs>
+    <rect width="${W}" height="96" fill="url(#sk)"/><rect y="96" width="${W}" height="${Hh - 96}" fill="url(#se)"/>
+    <path d="M0 96H${W}" stroke="#e8f0f2" stroke-opacity=".6"/>
+    ${objs}
+    <g stroke="#e9fbff" stroke-opacity=".75" fill="none"><path d="M150 90h-12M170 90h12M160 80v-12M160 100v12"/><circle cx="160" cy="90" r="4"/></g>
+    <text x="8" y="14" fill="#e9fbff" font-size="10">EO/IR · 렌즈 방향 ${Math.round(yaw)}°</text>
+    <text x="${W - 8}" y="14" fill="#e9fbff" font-size="10" text-anchor="end">● 촬영 중</text></svg>`;
+}
+const PROBS = {
+  plane: [['스텔스기(전익형)', 0.91], ['새 떼', 0.06], ['구름', 0.03]],
+  boat: [['선박', 0.97], ['부표', 0.02], ['기타', 0.01]],
+  none: [['물체 없음', 0.98], ['새 떼', 0.01], ['기타', 0.01]],
+};
+let lastKey = '';
+function renderEO() {
+  const { svg, seen } = drawEO({ yaw: eoYaw, labels: !narrow(), width: narrow() ? 420 : 640 });
+  $('drawEO').innerHTML = svg;
+  feedEl.innerHTML = feedSVG(eoYaw, seen);
+  const key = seen.plane ? 'plane' : seen.boat ? 'boat' : 'none';
+  if (key !== lastKey) {
+    lastKey = key;
+    const st = $('eoStatus');
+    st.className = 'status' + (key === 'plane' ? '' : ' ok');
+    st.innerHTML = key === 'plane' ? '레이더 반응 없음 · <b>영상에서 비행체 발견 → 스텔스 표적 경보</b>'
+      : key === 'boat' ? '<b>선박 확인</b> · 레이더가 잡은 표적과 위치가 같습니다' : '<b>탐색 중</b> · 렌즈를 돌리며 주변을 촬영합니다';
+    $('eoProbs').innerHTML = PROBS[key].map(([n, p], i) =>
+      `<div class="prob${i === 0 && key === 'plane' ? ' top' : ''}"><span>${esc(n)}</span><i><u style="width:${p * 100}%"></u></i><b>${p.toFixed(2)}</b></div>`).join('');
+    const on = key === 'plane' ? 4 : key === 'boat' ? 3 : 1;
+    document.querySelectorAll('#eoSteps li').forEach((li, i) => li.classList.toggle('on', i < on));
+  }
+}
+yawIn.addEventListener('input', (e) => { manual = true; eoYaw = +e.target.value; $('eoYawV').textContent = eoYaw + '°'; renderEO(); });
+yawIn.addEventListener('dblclick', () => { manual = false; $('eoYawV').textContent = '자동'; });
+new IntersectionObserver(([e]) => { eoVisible = e.isIntersecting; }).observe($('drawEO'));
+let eoLast = performance.now();
+function eoLoop(now) {
+  const dt = Math.min((now - eoLast) / 1000, 0.1); eoLast = now;
+  if (eoVisible && !manual && !reduce) {
+    eoT += dt;
+    eoYaw = 40 + 45 * Math.sin(eoT * 0.45);   // 좌우로 훑기
+    yawIn.value = Math.round(eoYaw);
+    renderEO();
+  }
+  requestAnimationFrame(eoLoop);
+}
+if (reduce) { eoYaw = Math.round(bearingOf(EO_T.plane)); yawIn.value = eoYaw; }
+renderEO();
+requestAnimationFrame(eoLoop);
+addEventListener('resize', () => renderEO());
