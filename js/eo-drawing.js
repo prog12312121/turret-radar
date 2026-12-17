@@ -1,7 +1,7 @@
 // EO/IR 보조 추적 도면: 렌즈가 방위각으로 선회하며 주변을 촬영하고,
 // 레이더에 잘 잡히지 않는 스텔스 표적을 영상으로 찾아내는 개념을 아이소메트릭으로 그린다.
 // 모든 점은 월드 좌표에서 계산한다 (축척은 설명용이며 실제 거리와 다르다).
-import { projector, frame } from './iso.js';
+import { projector, frame } from './iso.js?v=7';
 
 export const FOV = 9;                         // 시야 반각(°)
 const SENSOR = { x: 75, y: 75 };              // 센서 위치 (도면 뒤쪽)

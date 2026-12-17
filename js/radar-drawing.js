@@ -1,5 +1,5 @@
 // 포탑형 레이더 아이소메트릭 도면. 모든 점은 월드 좌표(100단위 = 1m)에서 계산한다.
-import { projector, frame } from './iso.js';
+import { projector, frame } from './iso.js?v=7';
 
 export const PARTS = [
   { id: 'antenna', name: '위상배열 안테나', value: '60개 소자 · 1.10×0.76 m' },

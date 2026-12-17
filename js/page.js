@@ -1,6 +1,6 @@
 // 도면 섹션: 구성(부품 선택), 분해도, 안테나 기울기
-import { drawRadar, PARTS, ISO_CSS } from './radar-drawing.js';
-import { drawEO, EO_CSS, TARGETS as EO_T, FOV, bearingOf } from './eo-drawing.js';
+import { drawRadar, PARTS, ISO_CSS } from './radar-drawing.js?v=7';
+import { drawEO, EO_CSS, TARGETS as EO_T, FOV, bearingOf } from './eo-drawing.js?v=7';
 
 const style = document.createElement('style');
 style.textContent = ISO_CSS + EO_CSS;
