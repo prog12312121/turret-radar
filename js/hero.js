@@ -200,12 +200,11 @@ const BASE = new THREE.Vector3(30, 16, 33).sub(target).length();
 function resize() {
   const w = host.clientWidth, h = host.clientHeight, a = w / h, wide = a > 1.15;
   renderer.setSize(w, h);
-  // 넓은 화면은 모델을 오른쪽으로, 세로 화면은 아래쪽으로 비켜 제목과 겹치지 않게
-  const ox = wide ? -w * 0.24 : 0, oy = wide ? 0 : -h * 0.16;
+    const ox = 0, oy = 0;
   const s = Math.max(16, 24 / a);
   Object.assign(isoCam, { left: -s * a, right: s * a, top: s, bottom: -s });
   perspCam.aspect = a; perspCam.fov = wide ? 32 : 45;
-  const factor = (wide ? 1.3 : 1) * Math.max(1, 0.43 / (Math.tan((perspCam.fov * Math.PI) / 360) * a));
+  const factor = (wide ? 1.05 : 1) * Math.max(1, 0.43 / (Math.tan((perspCam.fov * Math.PI) / 360) * a));
   const dir = perspCam.position.clone().sub(target).normalize();
   perspCam.position.copy(target).addScaledVector(dir, BASE * factor);
   controls.maxDistance = 80 * factor; controls.minDistance = 16;

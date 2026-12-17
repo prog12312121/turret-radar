@@ -25,43 +25,32 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--sky);outline-of
 <body>
 
 <style>
-.hero{position:relative;min-height:min(92vh,860px);display:grid;grid-template-rows:1fr auto;border-bottom:1px solid #16395c}
-.hero>.wrap{width:100%}
-#stage{position:absolute;inset:0;opacity:0;transition:opacity .8s}
-#stage.ready{opacity:1}
-.hero::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(10,37,64,.92) 0%,rgba(10,37,64,.6) 34%,rgba(10,37,64,0) 58%)}
-@media(max-aspect-ratio:23/20){.hero::before{background:linear-gradient(180deg,rgba(10,37,64,.95) 0%,rgba(10,37,64,.7) 30%,rgba(10,37,64,0) 50%)}}
-#stage canvas{display:block;width:100%;height:100%;touch-action:pan-y}
-.hero .copy{position:relative;z-index:2;padding-top:clamp(28px,7vh,72px);pointer-events:none}
-.hero h1{font-size:clamp(38px,6vw,72px);max-width:8em}
-.hero .lede{font-size:clamp(17px,1.6vw,20px);color:var(--soft);max-width:28em;margin-top:18px}
+.hero{position:relative;min-height:min(94vh,900px);display:grid;align-items:end;overflow:hidden;background:#0a2540}
+.hero picture,.hero img{position:absolute;inset:0;width:100%;height:100%}
+.hero img{object-fit:cover;object-position:62% 50%;animation:drift 28s ease-in-out infinite alternate;transform-origin:70% 55%}
+@keyframes drift{from{transform:scale(1.02)}to{transform:scale(1.09) translateX(-1%)}}
+.hero::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(7,26,46,.7) 0%,rgba(7,26,46,.35) 36%,rgba(7,26,46,0) 60%),linear-gradient(0deg,rgba(7,26,46,.75) 0%,rgba(7,26,46,0) 30%)}
+.hero>.wrap{width:100%;position:relative;z-index:2;padding-top:clamp(40px,10vh,120px);padding-bottom:clamp(36px,7vh,72px)}
+.hero h1{font-size:clamp(40px,6.2vw,76px);max-width:8em;text-shadow:0 2px 24px rgba(0,0,0,.25)}
+.hero .lede{font-size:clamp(17px,1.6vw,20px);color:#dbe8f4;max-width:27em;margin-top:18px}
 .hero .note{font-size:13px;color:var(--sky);margin-top:14px}
-.ctl{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding-bottom:24px}
-.ctl label{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--soft)}
-.ctl label b{color:var(--white);font-weight:600;font-variant-numeric:tabular-nums;min-width:3ch}
-input[type=range]{accent-color:var(--pink);width:160px;height:44px}
-.seg{display:flex;border:1px solid #2b5277;border-radius:999px;overflow:hidden}
-.seg button,.pill{min-height:44px;padding:0 16px;background:transparent;color:var(--soft);border:0;cursor:pointer;font-size:14px}
-.seg button[aria-pressed=true]{background:var(--sky);color:var(--sea)}
-.pill{border:1px solid #2b5277;border-radius:999px}
-.hint{margin-left:auto;font-size:13px;color:#7f9bb6}
-@media(max-width:640px){.hint{display:none}.hero{min-height:88vh}}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.cta a{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;text-decoration:none;font-size:15px;font-weight:600}
+.cta a:first-child{background:var(--white);color:var(--sea)}
+.cta a:last-child{border:1px solid rgba(255,255,255,.55);color:var(--white)}
+@media(max-aspect-ratio:1/1){.hero{align-items:start}.hero img{object-position:50% 100%}
+.hero::before{background:linear-gradient(180deg,rgba(7,26,46,.85) 0%,rgba(7,26,46,.5) 38%,rgba(7,26,46,0) 58%)}}
 </style>
 <header class="hero">
-  <div id="stage" aria-label="포탑형 레이더 3D 모델. 드래그해서 돌려 볼 수 있습니다."></div>
-  <div class="wrap copy">
+  <picture>
+    <source media="(max-aspect-ratio: 1/1)" srcset="img/hero-tall.jpg">
+    <img src="img/hero-wide.jpg" alt="해질녘 바다 위 함정 갑판실 꼭대기에 놓인 포탑형 위상배열 레이더" width="1920" height="1080" fetchpriority="high">
+  </picture>
+  <div class="wrap">
     <h1>포탑형 위상배열 레이더</h1>
-    <p class="lede">360° 도는 포탑 위에 60개 소자 안테나를 얹은 콘셉트 모델입니다. 위에서 모델을 돌려 보고, 아래 도면에서 부품을 하나씩 살펴보세요.</p>
-    <p class="note">가상 콘셉트 모델이며 실제 장비가 아닙니다.</p>
-  </div>
-  <div class="wrap ctl">
-    <label>안테나 기울기 <input id="heroTilt" type="range" min="5" max="45" value="20"> <b id="heroTiltV">20°</b></label>
-    <div class="seg" role="group" aria-label="시점">
-      <button id="viewPersp" type="button" aria-pressed="true">원근</button>
-      <button id="viewIso" type="button" aria-pressed="false">아이소메트릭</button>
-    </div>
-    <button id="spin" class="pill" type="button" aria-pressed="true">선회 멈춤</button>
-    <span class="hint">드래그해서 돌려 보기</span>
+    <p class="lede">360° 도는 포탑 위에 60개 소자 안테나를 얹은 함정용 콘셉트 모델입니다. 3D로 직접 돌려 보고, 도면으로 부품을 하나씩 살펴보세요.</p>
+    <div class="cta"><a href="#viewer">3D로 돌려 보기</a><a href="#parts">도면 보기</a></div>
+    <p class="note">가상 콘셉트 모델이며 실제 장비가 아닙니다. 표지 이미지는 Blender로 렌더링했습니다.</p>
   </div>
 </header>
 
@@ -78,8 +67,42 @@ section{padding:clamp(56px,9vw,104px) 0;border-bottom:1px solid #16395c;scroll-m
 @media(max-width:760px){.head{grid-template-columns:minmax(0,1fr)}}
 </style>
 <nav class="nav" aria-label="섹션"><div class="wrap">
-  <a href="#parts">구성</a><a href="#explode-view">분해도</a><a href="#tilt-view">안테나 기울기</a><a href="#size">크기</a>
+  <a href="#viewer">3D 보기</a><a href="#parts">구성</a><a href="#explode-view">분해도</a><a href="#tilt-view">안테나 기울기</a><a href="#size">크기</a>
 </div></nav>
+
+<style>
+#viewer{padding-bottom:0;border-bottom:0}
+.stagebox{position:relative;height:min(74vh,700px);min-height:420px;background:#0a2540}
+#stage{position:absolute;inset:0;opacity:0;transition:opacity .8s}
+#stage.ready{opacity:1}
+#stage canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:18px 0 28px}
+.ctl label{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--soft)}
+.ctl label b{color:var(--white);font-weight:600;font-variant-numeric:tabular-nums;min-width:3ch}
+input[type=range]{accent-color:var(--pink);width:160px;height:44px}
+.seg{display:flex;border:1px solid #2b5277;border-radius:999px;overflow:hidden}
+.seg button,.pill{min-height:44px;padding:0 16px;background:transparent;color:var(--soft);border:0;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--sky);color:var(--sea)}
+.pill{border:1px solid #2b5277;border-radius:999px}
+.hint{margin-left:auto;font-size:13px;color:#7f9bb6}
+@media(max-width:640px){.hint{display:none}}
+</style>
+<section id="viewer">
+  <div class="wrap head">
+    <h2>바다 위에서 직접 돌려 보기</h2>
+    <p>표지와 같은 레이더를 three.js로 띄웠습니다. 드래그해서 보는 방향을 바꾸고, 아래 조작으로 안테나 기울기와 시점을 바꿀 수 있습니다.</p>
+  </div>
+  <div class="stagebox"><div id="stage" aria-label="포탑형 레이더 3D 모델. 드래그해서 돌려 볼 수 있습니다."></div></div>
+  <div class="wrap ctl">
+    <label>안테나 기울기 <input id="heroTilt" type="range" min="5" max="45" value="20"> <b id="heroTiltV">20°</b></label>
+    <div class="seg" role="group" aria-label="시점">
+      <button id="viewPersp" type="button" aria-pressed="true">원근</button>
+      <button id="viewIso" type="button" aria-pressed="false">아이소메트릭</button>
+    </div>
+    <button id="spin" class="pill" type="button" aria-pressed="true">선회 멈춤</button>
+    <span class="hint">드래그해서 돌려 보기</span>
+  </div>
+</section>
 
 <style>
 .parts{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;align-items:start}
