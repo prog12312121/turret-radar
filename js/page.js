@@ -132,10 +132,11 @@ function renderEO() {
 }
 yawIn.addEventListener('input', (e) => { manual = true; eoYaw = +e.target.value; $('eoYawV').textContent = eoYaw + '°'; renderEO(); });
 yawIn.addEventListener('dblclick', () => { manual = false; $('eoYawV').textContent = '자동'; });
-new IntersectionObserver(([e]) => { eoVisible = e.isIntersecting; }).observe($('drawEO'));
 let eoLast = performance.now();
 function eoLoop(now) {
   const dt = Math.min((now - eoLast) / 1000, 0.1); eoLast = now;
+  const rb = $('drawEO').getBoundingClientRect();
+  eoVisible = rb.bottom > 0 && rb.top < innerHeight && !document.hidden;
   if (eoVisible && !manual && !reduce) {
     eoT += dt;
     eoYaw = 40 + 45 * Math.sin(eoT * 0.45);   // 좌우로 훑기
