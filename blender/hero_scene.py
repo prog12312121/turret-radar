@@ -234,4 +234,14 @@ scene.view_settings.exposure = 0.0
 scene.render.image_settings.file_format = "PNG"
 scene.render.filepath = out
 print("sun_rotation", math.degrees(sky.sun_rotation), "view_az", math.degrees(view_az))
-bpy.ops.render.render(write_still=True)
+import os
+if os.environ.get("EXPORT_GLB"):
+    # 웹용: 바다·카메라·조명을 빼고 함정과 레이더만 glTF로 내보낸다
+    turret.rotation_euler = (0, 0, 0)
+    for o in list(bpy.data.objects):
+        if o.name in ("Ocean", "FarSea") or o.type in ("CAMERA", "LIGHT"):
+            bpy.data.objects.remove(o, do_unlink=True)
+    bpy.ops.export_scene.gltf(filepath=os.environ["EXPORT_GLB"], export_format="GLB", export_apply=True,
+                              export_yup=True, export_cameras=False, export_lights=False)
+else:
+    bpy.ops.render.render(write_still=True)

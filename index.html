@@ -86,20 +86,31 @@ input[type=range]{accent-color:var(--pink);width:160px;height:44px}
 .pill{border:1px solid #2b5277;border-radius:999px}
 .hint{margin-left:auto;font-size:13px;color:#7f9bb6}
 @media(max-width:640px){.hint{display:none}}
+#hud{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tgt{position:absolute;left:0;top:0;opacity:0;will-change:transform}
+.tgt i{position:absolute;left:-17px;top:-17px;width:34px;height:34px;
+background:linear-gradient(#c4f4ff,#c4f4ff) left top/10px 2px no-repeat,linear-gradient(#c4f4ff,#c4f4ff) left top/2px 10px no-repeat,
+linear-gradient(#c4f4ff,#c4f4ff) right top/10px 2px no-repeat,linear-gradient(#c4f4ff,#c4f4ff) right top/2px 10px no-repeat,
+linear-gradient(#c4f4ff,#c4f4ff) left bottom/10px 2px no-repeat,linear-gradient(#c4f4ff,#c4f4ff) left bottom/2px 10px no-repeat,
+linear-gradient(#c4f4ff,#c4f4ff) right bottom/10px 2px no-repeat,linear-gradient(#c4f4ff,#c4f4ff) right bottom/2px 10px no-repeat;filter:drop-shadow(0 0 3px rgba(10,37,64,.6))}
+.tgt.buoy i{left:-12px;top:-12px;width:24px;height:24px}
+.tgt span{position:absolute;left:22px;top:-9px;white-space:nowrap;font-size:12px;color:#e9fbff;background:rgba(7,26,46,.55);padding:1px 6px;border-radius:3px}
+@media(max-width:640px){.tgt span{font-size:11px}.tgt.buoy span{display:none}}
 </style>
 <section id="viewer">
   <div class="wrap head">
-    <h2>바다 위에서 직접 돌려 보기</h2>
-    <p>표지와 같은 레이더를 three.js로 띄웠습니다. 드래그해서 보는 방향을 바꾸고, 아래 조작으로 안테나 기울기와 시점을 바꿀 수 있습니다.</p>
+    <h2>항구 앞바다를 훑는 레이더</h2>
+    <p>섬과 등대가 있는 항구 앞에 함정을 띄우고, 레이더가 돌며 주변 선박과 부표를 잡아내는 모습을 three.js로 만들었습니다. 부채꼴이 지나간 표적은 밝게 표시되고, 거리와 방위가 함께 나옵니다. 장면은 가상으로 만든 항구입니다.</p>
   </div>
-  <div class="stagebox"><div id="stage" aria-label="포탑형 레이더 3D 모델. 드래그해서 돌려 볼 수 있습니다."></div></div>
+  <div class="stagebox"><div id="stage" aria-label="항구 앞바다에서 함정 레이더가 주변 선박을 탐지하는 3D 장면. 드래그해서 돌려 볼 수 있습니다."></div><div id="hud" aria-hidden="true"></div></div>
   <div class="wrap ctl">
     <label>안테나 기울기 <input id="heroTilt" type="range" min="5" max="45" value="20"> <b id="heroTiltV">20°</b></label>
     <div class="seg" role="group" aria-label="시점">
-      <button id="viewPersp" type="button" aria-pressed="true">원근</button>
-      <button id="viewIso" type="button" aria-pressed="false">아이소메트릭</button>
+      <button id="viewWide" type="button" aria-pressed="true">전체</button>
+      <button id="viewRadar" type="button" aria-pressed="false">레이더 가까이</button>
+      <button id="viewTop" type="button" aria-pressed="false">위에서</button>
     </div>
-    <button id="spin" class="pill" type="button" aria-pressed="true">선회 멈춤</button>
+    <button id="spin" class="pill" type="button" aria-pressed="true">스캔 멈춤</button>
     <span class="hint">드래그해서 돌려 보기</span>
   </div>
 </section>
